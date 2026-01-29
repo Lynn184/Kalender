@@ -9,6 +9,7 @@ body {
     font-family: "Segoe UI", sans-serif;
     margin: 0;
     background: linear-gradient(120deg, #e0f2fe, #ecfeff);
+    color: #1e293b;
 }
 
 header {
@@ -90,9 +91,23 @@ input, select {
     border-radius: 10px;
 }
 
-canvas {
-    max-width: 100%;
-    margin-top: 20px;
+.timer {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.progress {
+    font-size: 18px;
+    margin-top: 10px;
+    color: #16a34a;
+}
+
+.tip {
+    background: #ecfeff;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 10px;
 }
 </style>
 </head>
@@ -101,20 +116,13 @@ canvas {
 
 <header>
     <h1>📘 LMG Lernplaner</h1>
-    <p id="weekInfo"></p>
-    <button onclick="prevWeek()">⬅️</button>
-    <button onclick="nextWeek()">➡️</button>
+    <p>Strukturiert lernen. Ruhig bleiben. Erfolg haben 💙</p>
 </header>
 
 <main>
 
 <section>
 <h2>📅 Wochenkalender</h2>
-<div class="week" id="week"></div>
-</section>
-
-<section>
-<h2>⏱ Lerntimer</h2>
 
 <select id="fach">
     <option value="englisch">Englisch</option>
@@ -122,107 +130,130 @@ canvas {
     <option value="mathe">Mathe</option>
 </select>
 
-<input id="todoInput" placeholder="Lernaufgabe">
-<button onclick="startLearning()">Start</button>
+<input type="text" id="termin" placeholder="Termin / Test / Abgabe">
+<button onclick="addEvent()">Hinzufügen</button>
 
-<div id="timer">⏱ 0 Minuten</div>
+<div class="week" id="week"></div>
 </section>
 
 <section>
-<h2>📊 Wochenstatistik</h2>
+<h2>✅ Hausaufgaben & Lerntimer</h2>
 
-<canvas id="barChart" height="200"></canvas>
-<canvas id="pieChart" height="200"></canvas>
+<input id="todoInput" placeholder="Aufgabe eingeben">
+<button onclick="addTodo()">Starten</button>
 
-<div id="topFach"></div>
+<div id="todos"></div>
+
+<div class="timer" id="timer">⏱ 0 Minuten</div>
+<div class="progress" id="progress"></div>
+</section>
+
+<section>
+<h2>🧘 Stress? Das hilft wirklich</h2>
+
+<div class="tip">
+<b>🌬 Atemübung (1 Minute)</b><br>
+4 Sekunden einatmen – 4 halten – 6 ausatmen (5×)
+</div>
+
+<div class="tip">
+<b>📚 Vokabeln lernen</b><br>
+• laut sprechen<br>
+• in kleinen Portionen<br>
+• Karteikarten + Farben
+</div>
+
+<div class="tip">
+<b>📝 Für Tests lernen</b><br>
+• erst Überblick<br>
+• dann Aufgaben rechnen/schreiben<br>
+• am Ende jemandem erklären
+</div>
+
+<div class="tip">
+<b>☕ Mini-Pause</b><br>
+Nach 25 Minuten → aufstehen, trinken, Fenster auf
+</div>
 </section>
 
 </main>
 
 <script>
-let currentDate = new Date();
+let events = JSON.parse(localStorage.getItem("events")) || [];
+let todos = JSON.parse(localStorage.getItem("todos")) || [];
+let time = JSON.parse(localStorage.getItem("time")) || 0;
 let timer;
-let minutes = 0;
 
-let fachZeit = JSON.parse(localStorage.getItem("fachZeit")) || {
-    englisch: 0,
-    deutsch: 0,
-    mathe: 0
-};
-
-function getWeekInfo() {
-    const first = new Date(currentDate);
-    first.setDate(first.getDate() - first.getDay() + 1);
-    const last = new Date(first);
-    last.setDate(first.getDate() + 6);
-
-    const kw = Math.ceil((((first - new Date(first.getFullYear(),0,1)) / 86400000) + 1)/7);
-    document.getElementById("weekInfo").innerText =
-        `Kalenderwoche ${kw} (${first.toLocaleDateString()} – ${last.toLocaleDateString()})`;
-
+function renderWeek() {
+    const week = document.getElementById("week");
+    week.innerHTML = "";
     const days = ["Mo","Di","Mi","Do","Fr","Sa","So"];
-    const weekDiv = document.getElementById("week");
-    weekDiv.innerHTML = "";
-    days.forEach(d=>{
-        weekDiv.innerHTML += `<div class="day"><b>${d}</b></div>`;
+    days.forEach(d => {
+        const div = document.createElement("div");
+        div.className = "day";
+        div.innerHTML = "<b>"+d+"</b>";
+        events.filter(e=>e.day===d).forEach(e=>{
+            div.innerHTML += `<div class="event ${e.fach}">${e.text}</div>`;
+        });
+        week.appendChild(div);
     });
 }
 
-function prevWeek() {
-    currentDate.setDate(currentDate.getDate() - 7);
-    getWeekInfo();
+function addEvent() {
+    events.push({
+        day: ["Mo","Di","Mi","Do","Fr","Sa","So"][Math.floor(Math.random()*7)],
+        fach: fach.value,
+        text: termin.value
+    });
+    localStorage.setItem("events",JSON.stringify(events));
+    renderWeek();
 }
 
-function nextWeek() {
-    currentDate.setDate(currentDate.getDate() + 7);
-    getWeekInfo();
+function addTodo() {
+    todos.push(todoInput.value);
+    localStorage.setItem("todos",JSON.stringify(todos));
+    startTimer();
+    renderTodos();
 }
 
-function startLearning() {
-    const fach = document.getElementById("fach").value;
+function renderTodos() {
+    todosDiv.innerHTML="";
+    todos.forEach((t,i)=>{
+        todosDiv.innerHTML+=`<div class="todo">${t}<button onclick="finish(${i})">✔</button></div>`;
+    });
+}
+
+function startTimer() {
     clearInterval(timer);
     timer = setInterval(()=>{
-        minutes++;
-        fachZeit[fach]++;
-        localStorage.setItem("fachZeit", JSON.stringify(fachZeit));
-        document.getElementById("timer").innerText = "⏱ " + minutes + " Minuten";
-        drawCharts();
+        time++;
+        timerDiv.innerText="⏱ "+time+" Minuten";
+        progress.innerText="📈 Heute gelernt: "+time+" Minuten";
+        localStorage.setItem("time",time);
     },60000);
 }
 
-function drawCharts() {
-    const bar = document.getElementById("barChart").getContext("2d");
-    bar.clearRect(0,0,400,200);
-    const values = Object.values(fachZeit);
-    const colors = ["#22c55e","#3b82f6","#ef4444"];
-    values.forEach((v,i)=>{
-        bar.fillStyle = colors[i];
-        bar.fillRect(50+i*100,200-v*2,50,v*2);
-    });
-
-    const pie = document.getElementById("pieChart").getContext("2d");
-    pie.clearRect(0,0,400,200);
-    let total = values.reduce((a,b)=>a+b,0);
-    let start = 0;
-    values.forEach((v,i)=>{
-        let slice = (v/total)*Math.PI*2;
-        pie.beginPath();
-        pie.moveTo(100,100);
-        pie.arc(100,100,80,start,start+slice);
-        pie.fillStyle = colors[i];
-        pie.fill();
-        start += slice;
-    });
-
-    let top = Object.keys(fachZeit).reduce((a,b)=>fachZeit[a]>fachZeit[b]?a:b);
-    document.getElementById("topFach").innerHTML =
-        `🥇 Am meisten gelernt: <b>${top.toUpperCase()}</b><br>💙 Mega Leistung!`;
+function finish(i){
+    todos.splice(i,1);
+    localStorage.setItem("todos",JSON.stringify(todos));
+    renderTodos();
+    if(todos.length===0){
+        clearInterval(timer);
+        progress.innerText="🏆 Super Arbeit! Du hast dir eine Pause verdient 💙";
+    }
 }
 
-getWeekInfo();
-drawCharts();
+const fach = document.getElementById("fach");
+const termin = document.getElementById("termin");
+const todoInput = document.getElementById("todoInput");
+const todosDiv = document.getElementById("todos");
+const timerDiv = document.getElementById("timer");
+const progress = document.getElementById("progress");
+
+renderWeek();
+renderTodos();
+timerDiv.innerText="⏱ "+time+" Minuten";
 </script>
 
 </body>
 </html>
-
