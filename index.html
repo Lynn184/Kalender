@@ -1,207 +1,228 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <title>LMG Schulplaner</title>
-    <style>
-        body {
-            font-family: "Segoe UI", sans-serif;
-            background: linear-gradient(120deg, #dbeafe, #f0fdf4);
-            margin: 0;
-            padding: 0;
-        }
+<meta charset="UTF-8">
+<title>LMG Lernplaner</title>
 
-        header {
-            background: #2563eb;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
+<style>
+body {
+    font-family: "Segoe UI", sans-serif;
+    margin: 0;
+    background: linear-gradient(120deg, #e0f2fe, #ecfeff);
+}
 
-        header h1 {
-            margin: 0;
-        }
+header {
+    background: #2563eb;
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
 
-        main {
-            max-width: 1000px;
-            margin: auto;
-            padding: 20px;
-        }
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
 
-        section {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 25px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-        }
+section {
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+}
 
-        h2 {
-            color: #2563eb;
-        }
+h2 {
+    margin-top: 0;
+    color: #2563eb;
+}
 
-        input, textarea, button {
-            width: 100%;
-            padding: 10px;
-            margin-top: 10px;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-            font-size: 14px;
-        }
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 10px;
+    background: #22c55e;
+    color: white;
+    cursor: pointer;
+}
 
-        button {
-            background: #22c55e;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
+button:hover {
+    background: #16a34a;
+}
 
-        button:hover {
-            background: #16a34a;
-        }
+input, select {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #cbd5f5;
+}
 
-        ul {
-            list-style: none;
-            padding: 0;
-        }
+.week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
 
-        li {
-            background: #f1f5f9;
-            padding: 10px;
-            margin-top: 10px;
-            border-radius: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+.day {
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 10px;
+    min-height: 120px;
+}
 
-        .delete {
-            background: #ef4444;
-            padding: 5px 10px;
-            border-radius: 6px;
-            color: white;
-            cursor: pointer;
-        }
+.event {
+    margin-top: 5px;
+    padding: 5px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: white;
+}
 
-        .delete:hover {
-            background: #dc2626;
-        }
+.englisch { background: #22c55e; }
+.deutsch { background: #3b82f6; }
+.mathe { background: #ef4444; }
 
-        footer {
-            text-align: center;
-            padding: 15px;
-            color: #555;
-        }
-    </style>
+.todo {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+canvas {
+    max-width: 100%;
+    margin-top: 20px;
+}
+</style>
 </head>
+
 <body>
 
 <header>
-    <h1>📚 LMG Schulplaner</h1>
-    <p>Organisiert lernen. Erfolgreich sein. 💪</p>
+    <h1>📘 LMG Lernplaner</h1>
+    <p id="weekInfo"></p>
+    <button onclick="prevWeek()">⬅️</button>
+    <button onclick="nextWeek()">➡️</button>
 </header>
 
 <main>
 
-    <!-- Kalender -->
-    <section>
-        <h2>📅 Schulkalender</h2>
-        <input type="date" id="eventDate">
-        <textarea id="eventText" placeholder="z.B. Mathearbeit, Referat, Ausflug..."></textarea>
-        <button onclick="addEvent()">Termin speichern</button>
+<section>
+<h2>📅 Wochenkalender</h2>
+<div class="week" id="week"></div>
+</section>
 
-        <ul id="eventList"></ul>
-    </section>
+<section>
+<h2>⏱ Lerntimer</h2>
 
-    <!-- To-Do Liste -->
-    <section>
-        <h2>✅ Hausaufgaben To-Do Liste</h2>
-        <input type="text" id="todoInput" placeholder="z.B. Englisch Vokabeln lernen">
-        <button onclick="addTodo()">Hinzufügen</button>
+<select id="fach">
+    <option value="englisch">Englisch</option>
+    <option value="deutsch">Deutsch</option>
+    <option value="mathe">Mathe</option>
+</select>
 
-        <ul id="todoList"></ul>
-    </section>
+<input id="todoInput" placeholder="Lernaufgabe">
+<button onclick="startLearning()">Start</button>
 
-    <!-- Motivation -->
-    <section>
-        <h2>✨ Lern-Motivation</h2>
-        <p>
-            Kleine Schritte bringen dich zum Ziel.  
-            Bleib dran – du schaffst das! 💙
-        </p>
-    </section>
+<div id="timer">⏱ 0 Minuten</div>
+</section>
+
+<section>
+<h2>📊 Wochenstatistik</h2>
+
+<canvas id="barChart" height="200"></canvas>
+<canvas id="pieChart" height="200"></canvas>
+
+<div id="topFach"></div>
+</section>
 
 </main>
 
-<footer>
-    © LMG Schulplaner – Dein persönlicher Lernassistent
-</footer>
-
 <script>
-    // Kalender
-    let events = JSON.parse(localStorage.getItem("events")) || [];
-    const eventList = document.getElementById("eventList");
+let currentDate = new Date();
+let timer;
+let minutes = 0;
 
-    function renderEvents() {
-        eventList.innerHTML = "";
-        events.forEach((event, index) => {
-            const li = document.createElement("li");
-            li.innerHTML = `${event.date}: ${event.text}
-                <span class="delete" onclick="deleteEvent(${index})">✖</span>`;
-            eventList.appendChild(li);
-        });
-        localStorage.setItem("events", JSON.stringify(events));
-    }
+let fachZeit = JSON.parse(localStorage.getItem("fachZeit")) || {
+    englisch: 0,
+    deutsch: 0,
+    mathe: 0
+};
 
-    function addEvent() {
-        const date = document.getElementById("eventDate").value;
-        const text = document.getElementById("eventText").value;
+function getWeekInfo() {
+    const first = new Date(currentDate);
+    first.setDate(first.getDate() - first.getDay() + 1);
+    const last = new Date(first);
+    last.setDate(first.getDate() + 6);
 
-        if (date && text) {
-            events.push({ date, text });
-            document.getElementById("eventText").value = "";
-            renderEvents();
-        }
-    }
+    const kw = Math.ceil((((first - new Date(first.getFullYear(),0,1)) / 86400000) + 1)/7);
+    document.getElementById("weekInfo").innerText =
+        `Kalenderwoche ${kw} (${first.toLocaleDateString()} – ${last.toLocaleDateString()})`;
 
-    function deleteEvent(index) {
-        events.splice(index, 1);
-        renderEvents();
-    }
+    const days = ["Mo","Di","Mi","Do","Fr","Sa","So"];
+    const weekDiv = document.getElementById("week");
+    weekDiv.innerHTML = "";
+    days.forEach(d=>{
+        weekDiv.innerHTML += `<div class="day"><b>${d}</b></div>`;
+    });
+}
 
-    renderEvents();
+function prevWeek() {
+    currentDate.setDate(currentDate.getDate() - 7);
+    getWeekInfo();
+}
 
-    // To-Do Liste
-    let todos = JSON.parse(localStorage.getItem("todos")) || [];
-    const todoList = document.getElementById("todoList");
+function nextWeek() {
+    currentDate.setDate(currentDate.getDate() + 7);
+    getWeekInfo();
+}
 
-    function renderTodos() {
-        todoList.innerHTML = "";
-        todos.forEach((todo, index) => {
-            const li = document.createElement("li");
-            li.innerHTML = `${todo}
-                <span class="delete" onclick="deleteTodo(${index})">✔</span>`;
-            todoList.appendChild(li);
-        });
-        localStorage.setItem("todos", JSON.stringify(todos));
-    }
+function startLearning() {
+    const fach = document.getElementById("fach").value;
+    clearInterval(timer);
+    timer = setInterval(()=>{
+        minutes++;
+        fachZeit[fach]++;
+        localStorage.setItem("fachZeit", JSON.stringify(fachZeit));
+        document.getElementById("timer").innerText = "⏱ " + minutes + " Minuten";
+        drawCharts();
+    },60000);
+}
 
-    function addTodo() {
-        const input = document.getElementById("todoInput");
-        if (input.value !== "") {
-            todos.push(input.value);
-            input.value = "";
-            renderTodos();
-        }
-    }
+function drawCharts() {
+    const bar = document.getElementById("barChart").getContext("2d");
+    bar.clearRect(0,0,400,200);
+    const values = Object.values(fachZeit);
+    const colors = ["#22c55e","#3b82f6","#ef4444"];
+    values.forEach((v,i)=>{
+        bar.fillStyle = colors[i];
+        bar.fillRect(50+i*100,200-v*2,50,v*2);
+    });
 
-    function deleteTodo(index) {
-        todos.splice(index, 1);
-        renderTodos();
-    }
+    const pie = document.getElementById("pieChart").getContext("2d");
+    pie.clearRect(0,0,400,200);
+    let total = values.reduce((a,b)=>a+b,0);
+    let start = 0;
+    values.forEach((v,i)=>{
+        let slice = (v/total)*Math.PI*2;
+        pie.beginPath();
+        pie.moveTo(100,100);
+        pie.arc(100,100,80,start,start+slice);
+        pie.fillStyle = colors[i];
+        pie.fill();
+        start += slice;
+    });
 
-    renderTodos();
+    let top = Object.keys(fachZeit).reduce((a,b)=>fachZeit[a]>fachZeit[b]?a:b);
+    document.getElementById("topFach").innerHTML =
+        `🥇 Am meisten gelernt: <b>${top.toUpperCase()}</b><br>💙 Mega Leistung!`;
+}
+
+getWeekInfo();
+drawCharts();
 </script>
 
 </body>
 </html>
+
