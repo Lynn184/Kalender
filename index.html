@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>LMG Schulplaner</title>
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(120deg, #dbeafe, #f0fdf4);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #2563eb;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        button {
+            background: #22c55e;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #16a34a;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #f1f5f9;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .delete {
+            background: #ef4444;
+            padding: 5px 10px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .delete:hover {
+            background: #dc2626;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📚 LMG Schulplaner</h1>
+    <p>Organisiert lernen. Erfolgreich sein. 💪</p>
+</header>
+
+<main>
+
+    <!-- Kalender -->
+    <section>
+        <h2>📅 Schulkalender</h2>
+        <input type="date" id="eventDate">
+        <textarea id="eventText" placeholder="z.B. Mathearbeit, Referat, Ausflug..."></textarea>
+        <button onclick="addEvent()">Termin speichern</button>
+
+        <ul id="eventList"></ul>
+    </section>
+
+    <!-- To-Do Liste -->
+    <section>
+        <h2>✅ Hausaufgaben To-Do Liste</h2>
+        <input type="text" id="todoInput" placeholder="z.B. Englisch Vokabeln lernen">
+        <button onclick="addTodo()">Hinzufügen</button>
+
+        <ul id="todoList"></ul>
+    </section>
+
+    <!-- Motivation -->
+    <section>
+        <h2>✨ Lern-Motivation</h2>
+        <p>
+            Kleine Schritte bringen dich zum Ziel.  
+            Bleib dran – du schaffst das! 💙
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    © LMG Schulplaner – Dein persönlicher Lernassistent
+</footer>
+
+<script>
+    // Kalender
+    let events = JSON.parse(localStorage.getItem("events")) || [];
+    const eventList = document.getElementById("eventList");
+
+    function renderEvents() {
+        eventList.innerHTML = "";
+        events.forEach((event, index) => {
+            const li = document.createElement("li");
+            li.innerHTML = `${event.date}: ${event.text}
+                <span class="delete" onclick="deleteEvent(${index})">✖</span>`;
+            eventList.appendChild(li);
+        });
+        localStorage.setItem("events", JSON.stringify(events));
+    }
+
+    function addEvent() {
+        const date = document.getElementById("eventDate").value;
+        const text = document.getElementById("eventText").value;
+
+        if (date && text) {
+            events.push({ date, text });
+            document.getElementById("eventText").value = "";
+            renderEvents();
+        }
+    }
+
+    function deleteEvent(index) {
+        events.splice(index, 1);
+        renderEvents();
+    }
+
+    renderEvents();
+
+    // To-Do Liste
+    let todos = JSON.parse(localStorage.getItem("todos")) || [];
+    const todoList = document.getElementById("todoList");
+
+    function renderTodos() {
+        todoList.innerHTML = "";
+        todos.forEach((todo, index) => {
+            const li = document.createElement("li");
+            li.innerHTML = `${todo}
+                <span class="delete" onclick="deleteTodo(${index})">✔</span>`;
+            todoList.appendChild(li);
+        });
+        localStorage.setItem("todos", JSON.stringify(todos));
+    }
+
+    function addTodo() {
+        const input = document.getElementById("todoInput");
+        if (input.value !== "") {
+            todos.push(input.value);
+            input.value = "";
+            renderTodos();
+        }
+    }
+
+    function deleteTodo(index) {
+        todos.splice(index, 1);
+        renderTodos();
+    }
+
+    renderTodos();
+</script>
+
+</body>
+</html>
